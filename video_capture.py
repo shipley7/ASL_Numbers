@@ -1,23 +1,30 @@
-import cv2  # import OpenCV library
+import cv2  # import cv2
+import os   # import os
 
 cam = cv2.VideoCapture(0)   # Open camera
+cv2.namedWindow("ASL Numbers Recognition")  # Create a window to display the captured frames
 
-# Get the default frame width and height
-frame_width = int(cam.get(cv2.CAP_PROP_FRAME_WIDTH))
-frame_height = int(cam.get(cv2.CAP_PROP_FRAME_HEIGHT))
-
-# Define the codec and create VideoWriter object
-fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-out = cv2.VideoWriter('output.mp4', fourcc, 20.0, (frame_width, frame_height))
+img_counter = 0  # Initialize a counter for the number of images captured
+path = "Images"  # Directory to save captured images
+os.makedirs(path, exist_ok = True)  # Create the directory if it doesn't exist
 
 while True:
     ret, frame = cam.read()
-    out.write(frame)    # Write the frame to the output file
-    cv2.imshow('Camera', frame) # Display the caputred frame
-    if cv2.waitKey(1) == ord('q'):  # Exit loop by pressing 'q'
+    if not ret:
+        print("Failed to grab frame")
         break
+    cv2.imshow("ASL Numbers Recognition", frame)  # Display the captured frame
 
-# Release the capture and writer objects
+    k = cv2.waitKey(1)
+    if k % 256 == 27:   # Exit loop by pressing ESC
+        print("Escape hit, closing...")
+        break
+    elif k % 256 == 32:  # Capture image by pressing SPACE
+        img_name = "opencv_frame_{}.png".format(img_counter)
+        cv2.imwrite(os.path.join(path, img_name), frame)  # Save the captured frame as an image
+        print("{} written!".format(img_name))
+        img_counter += 1    # Increment the image counter
+
+# Release the capture objects
 cam.release()
-out.release()
 cv2.destroyAllWindows()
